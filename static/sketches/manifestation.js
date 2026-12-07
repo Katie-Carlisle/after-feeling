@@ -1,6 +1,5 @@
 
-// DATA GARDEN — four deterministic, animated generative families
-// Paste this complete file into sketch.js in the p5.js Web Editor.
+// four deterministic, animated generative families
 // Keys: 1–4 change family | SPACE pause/resume | S save PNG | R change seed
 
 const W = 900;
@@ -957,7 +956,7 @@ function drawMovingHighlights(t) {
 // --------------------------------------------------
 
 // Example for later Svelte integration:
-// setSculptureSpec({
+// setArtworkSpec({
 //   type: 'bloom',
 //   intensity: 0.8,
 //   fold: 0.65,
@@ -966,7 +965,7 @@ function drawMovingHighlights(t) {
 //
 // Geometry is rebuilt only when this function is called.
 
-function setSculptureSpec(next) {
+function setArtworkSpec(next) {
   spec = { ...spec, ...next };
 
   const numericKeys = [
@@ -995,19 +994,19 @@ function setSculptureSpec(next) {
 
 function keyPressed() {
   if (key === '1') {
-    setSculptureSpec({ type: 'confluence' });
+    setArtworkSpec({ type: 'confluence' });
   }
 
   if (key === '2') {
-    setSculptureSpec({ type: 'undulation' });
+    setArtworkSpec({ type: 'undulation' });
   }
 
   if (key === '3') {
-    setSculptureSpec({ type: 'orbit' });
+    setArtworkSpec({ type: 'orbit' });
   }
 
   if (key === '4') {
-    setSculptureSpec({ type: 'bloom' });
+    setArtworkSpec({ type: 'bloom' });
   }
 
   if (key === ' ') {
@@ -1028,7 +1027,7 @@ function keyPressed() {
   }
 
   if (key === 'r' || key === 'R') {
-    setSculptureSpec({
+    setArtworkSpec({
       seed: spec.seed + 1
     });
   }
