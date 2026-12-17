@@ -5,6 +5,31 @@
     import type { ArtworkSpec, ArtworkType } from '#lib/types/artwork.ts'
     import type { UserAnswers, TimePeriod, Temperament } from "#lib/types/questionnaire.ts";
 
+    //background artwork logic
+    type BackgroundUpdate = {
+        progress?: number;
+        response?: boolean;
+        generating?: boolean;
+        retreat?: boolean;
+    }
+
+    type BackgroundWindow = Window & {
+        updateBackground?: (state: BackgroundUpdate) => void;
+
+    }
+
+    function sendBackgroundUpdate(state: BackgroundUpdate){
+        if(typeof window === 'undefined') return;
+
+        (window as BackgroundWindow).updateBackground?.(state);
+    }
+
+    function getBackgroundProgress(index = currentQuestion){
+        return index / (steps.length - 1);
+    }
+
+    //background artwork logic end
+
     type NumericAnswerKey = 'intensity' | 'openness' | 'flow' | 'fold' | 'complexity' | 'warmth';
     type StepKey = keyof UserAnswers
 
@@ -739,8 +764,16 @@
         }
 
         isInteractive = false;
+
+        sendBackgroundUpdate({
+            progress: getBackgroundProgress(currentQuestion - 1),
+            retreat: true
+        })
+
         await animateQuestionOut();
         currentQuestion--;
+
+
         errMsg = '';
 
         await tick();
@@ -759,6 +792,11 @@
             await animateQuestionOut();
             currentQuestion++;
 
+            sendBackgroundUpdate({
+                progress: getBackgroundProgress(),
+                response: true
+            })
+
             await tick();
             await animateQuestionIn();
 
@@ -771,12 +809,19 @@
                 ...answers
             }
 
+            sendBackgroundUpdate({
+                progress: 1,
+                response: true,
+                generating: true
+            })
+
             await animateQuestionOut();
 
             onCompletion({
                 answers: completedAnswers,
                 spec
             })
+
         }
         catch(err){
             errMsg = err instanceof Error ? err.message : "Something went wrong.";
@@ -789,6 +834,10 @@
         prefersReducedMotion = motionPreference.matches;
 
         let cancelled = false;
+
+        sendBackgroundUpdate({
+            progress: 0
+        });
 
         async function initialiseAnimation(){
             await tick();
@@ -803,6 +852,7 @@
             activeTimeline?.kill();
             gsap.killTweensOf(questionnaireRoot.querySelectorAll('*'))
         }
+
     })
 
 </script>
@@ -996,11 +1046,11 @@
         place-items: center;
         padding: 32px 5vw;
         color: var(--tone-white);
-        background: radial-gradient(ellipse at 50% 45%, var(--tone-dark) 0%, var(--tone-black) 80%);
+        background: transparent;
     }
 
     .question-card {
-        width: min(100%, 75rem);
+        width: 85%;
         box-sizing: border-box;
         padding: clamp(24px, 5vw, 54px);
         background: transparent;
@@ -1013,7 +1063,7 @@
         display: flex;
         flex-direction: column;
         justify-content: center;
-        padding: 46px 0;
+        padding: 60px 0;
         text-align: center;
     }
 

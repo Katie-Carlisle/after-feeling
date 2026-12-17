@@ -1,6 +1,15 @@
 
-// four deterministic, animated generative families
-// Keys: 1–4 change family | SPACE pause/resume | S save PNG | R change seed
+/*
+    DATA GARDEN — MANIFESTATION
+
+    Four deterministic, animated generative artwork families.
+
+    Artwork is controlled exclusively through setArtworkSpec(),
+    allowing the Svelte application to supply the user's answers.
+
+    Application communication:
+    setArtworkSpec(next)
+*/
 
 const W = 900;
 const H = 900;
@@ -22,10 +31,8 @@ let phaseOffset = 0;
 let baseLayer;
 let geometry = { paths: [], movingPaths: [] };
 
-let paused = false;
 let animationStartMs = 0;
-let pauseStartedMs = 0;
-let totalPausedMs = 0;
+
 
 function setup() {
   pixelDensity(1);
@@ -39,9 +46,11 @@ function setup() {
   baseLayer.pixelDensity(1);
 
   animationStartMs = millis();
+
   setSeed(spec.seed);
   rebuildArtwork();
 }
+
 
 function draw() {
   const t = animationPhase();
@@ -54,7 +63,7 @@ function draw() {
   translate(width / 2, height / 2);
   scale(breathingScale);
 
-  // The cached layer now contains the atmosphere and background only.
+  // The cached layer contains the atmosphere and background only.
   image(baseLayer, -width / 2, -height / 2, width, height);
 
   // Re-render the linework with its animated movement.
@@ -66,24 +75,32 @@ function draw() {
   pop();
 }
 
-// All animation uses whole-number harmonics of this phase, so the loop joins cleanly.
+
+// All animation uses whole-number harmonics of this phase,
+// so the animation loop joins cleanly.
 function animationPhase() {
   const cycleMs = 18000;
-  const now = paused ? pauseStartedMs : millis();
-  const elapsed = Math.max(0, now - animationStartMs - totalPausedMs);
+  const elapsed = Math.max(0, millis() - animationStartMs);
 
   return ((elapsed % cycleMs) / cycleMs) * TWO_PI_;
 }
 
+
 function setSeed(seed) {
   const parsed = Math.floor(Math.abs(Number(seed)));
-  spec.seed = Number.isFinite(parsed) && parsed > 0 ? parsed : 1;
+
+  spec.seed = Number.isFinite(parsed) && parsed > 0
+    ? parsed
+    : 1;
 
   randomSeed(spec.seed);
   noiseSeed(spec.seed);
+
   phaseOffset = random(TWO_PI_); // Deterministic for a given seed.
+
   palette = makePalette(spec.warmth);
 }
+
 
 function makePalette(warmth) {
   const cool = [
@@ -105,6 +122,7 @@ function makePalette(warmth) {
   );
 }
 
+
 function mixRGB(a, b, amount) {
   return [
     lerp(a[0], b[0], amount),
@@ -113,6 +131,7 @@ function mixRGB(a, b, amount) {
   ];
 }
 
+
 function colourCSS(index, alpha = 1) {
   const c = palette[
     (index % palette.length + palette.length) % palette.length
@@ -120,6 +139,7 @@ function colourCSS(index, alpha = 1) {
 
   return `rgba(${Math.round(c[0])},${Math.round(c[1])},${Math.round(c[2])},${alpha})`;
 }
+
 
 function smoothPath(fn, start, end, steps) {
   const points = [];
@@ -133,6 +153,7 @@ function smoothPath(fn, start, end, steps) {
 
   return points;
 }
+
 
 function drawBackgroundToBuffer(ctx) {
   ctx.clearRect(0, 0, W, H);
@@ -162,6 +183,7 @@ function drawBackgroundToBuffer(ctx) {
   ctx.fillRect(0, 0, W, H);
 }
 
+
 function drawVignetteToBuffer(ctx) {
   const g = ctx.createRadialGradient(
     W / 2, H / 2, W * 0.22,
@@ -174,6 +196,7 @@ function drawVignetteToBuffer(ctx) {
   ctx.fillStyle = g;
   ctx.fillRect(0, 0, W, H);
 }
+
 
 function addPath(points, options = {}) {
   if (!points || points.length < 2) return null;
@@ -198,6 +221,7 @@ function addPath(points, options = {}) {
 
   return path;
 }
+
 
 function renderPathToBuffer(ctx, path) {
   const pts = path.points;
@@ -224,10 +248,11 @@ function renderPathToBuffer(ctx, path) {
   ctx.shadowBlur = 0;
 }
 
+
 function rebuildArtwork() {
   geometry = { paths: [], movingPaths: [] };
 
-  // Geometry generation is the expensive part; it happens only when inputs change.
+  // Geometry generation happens only when artwork inputs change.
   randomSeed(spec.seed + familySeedOffset(spec.type));
 
   if (spec.type === 'undulation') {
@@ -250,8 +275,9 @@ function rebuildArtwork() {
   ctx.restore();
 }
 
+
 function drawGrainToBuffer(ctx) {
-  // Fine, deterministic texture is drawn once with the artwork, not every frame.
+  // Fine, deterministic texture is drawn once with the artwork.
   randomSeed(spec.seed + 701);
 
   ctx.save();
@@ -268,6 +294,7 @@ function drawGrainToBuffer(ctx) {
 
   ctx.restore();
 }
+
 
 function familySeedOffset(type) {
   if (type === 'undulation') return 101;
@@ -318,7 +345,6 @@ function buildConfluence() {
   const vortices = [left, right];
 
   // Fold introduces additional, offset eddies.
-  // Their influence changes the actual flow topology.
   const satelliteCount =
     fold < 0.16 ? 0 :
     fold < 0.43 ? 1 :
@@ -367,7 +393,6 @@ function buildConfluence() {
       vy += dx * swirl * 0.32 + dy * radialPull;
     }
 
-    // Fold creates controlled spatial undulation.
     const ripple = fold * 0.52;
 
     vx += ripple * (
@@ -592,8 +617,7 @@ function buildOrbit() {
     });
   }
 
-  // Two offset orbital families make the overall system interlock rather than
-  // reading as a stack of concentric circles.
+  // Two offset orbital families make the overall system interlock.
   for (const side of [-1, 1]) {
     for (let j = 0; j < 15; j++) {
       const base = 62 + j * 9.0 * radialReach;
@@ -773,7 +797,6 @@ function animatePoint(point, t) {
 
     const rotation = 0.16 * sin(t + phaseOffset);
 
-    // Opposite rotational movement around the two centres.
     const leftAngle = rotation * influenceL;
     const rightAngle = -rotation * influenceR;
 
@@ -795,11 +818,10 @@ function animatePoint(point, t) {
     x += (rightX - dxR) * influenceR;
     y += (rightY - dyR) * influenceR;
 
-    // A very subtle travelling ripple adds movement between the centres.
     const ripple = spec.fold * 3.5;
 
     y += ripple * sin(
-        x * 0.012 - t + phaseOffset
+      x * 0.012 - t + phaseOffset
     );
   }
 
@@ -863,8 +885,8 @@ function drawAnimatedArtwork(t) {
     ctx.moveTo(first.x, first.y);
 
     for (let i = 1; i < points.length; i++) {
-      const p = animatePoint(points[i], t);
-      ctx.lineTo(p.x, p.y);
+      const point = animatePoint(points[i], t);
+      ctx.lineTo(point.x, point.y);
     }
 
     if (path.closed) {
@@ -886,7 +908,6 @@ function drawAnimatedArtwork(t) {
 }
 
 
-
 // --------------------------------------------------
 // ANIMATION
 // Moving highlights follow cached geometry.
@@ -905,6 +926,7 @@ function pointOnPath(points, progress) {
   };
 }
 
+
 function drawMovingHighlights(t) {
   const ctx = drawingContext;
   ctx.save();
@@ -921,7 +943,7 @@ function drawMovingHighlights(t) {
       : 0.08 + cycle * 0.84;
 
     const originalPoint = pointOnPath(path.points, progress);
-    const p = animatePoint(originalPoint, t);
+    const point = animatePoint(originalPoint, t);
 
     // Open paths fade at both ends; closed paths loop continuously.
     const fade = path.closed
@@ -934,14 +956,14 @@ function drawMovingHighlights(t) {
       `rgba(${Math.round(c[0])},${Math.round(c[1])},${Math.round(c[2])},${0.72 * fade})`;
 
     ctx.beginPath();
-    ctx.arc(p.x, p.y, 2.0, 0, TWO_PI_);
+    ctx.arc(point.x, point.y, 2.0, 0, TWO_PI_);
     ctx.fillStyle = css;
     ctx.shadowColor = css;
     ctx.shadowBlur = 10;
     ctx.fill();
 
     ctx.beginPath();
-    ctx.arc(p.x, p.y, 0.75, 0, TWO_PI_);
+    ctx.arc(point.x, point.y, 0.75, 0, TWO_PI_);
     ctx.fillStyle = `rgba(255,248,235,${0.88 * fade})`;
     ctx.shadowBlur = 0;
     ctx.fill();
@@ -952,10 +974,13 @@ function drawMovingHighlights(t) {
 
 
 // --------------------------------------------------
-// PUBLIC UPDATE HOOK + TEST CONTROLS
+// APPLICATION UPDATE HOOK
 // --------------------------------------------------
 
-// Example for later Svelte integration:
+// Called by Canvas.svelte when the questionnaire has
+// produced an ArtworkSpec.
+//
+// Example:
 // setArtworkSpec({
 //   type: 'bloom',
 //   intensity: 0.8,
@@ -963,7 +988,8 @@ function drawMovingHighlights(t) {
 //   seed: 12345
 // });
 //
-// Geometry is rebuilt only when this function is called.
+// The geometry is rebuilt only when the application
+// supplies a new artwork specification.
 
 function setArtworkSpec(next) {
   spec = { ...spec, ...next };
@@ -979,6 +1005,7 @@ function setArtworkSpec(next) {
 
   for (const key of numericKeys) {
     const value = Number(spec[key]);
+
     spec[key] = Number.isFinite(value)
       ? constrain(value, 0, 1)
       : 0.5;
@@ -990,45 +1017,4 @@ function setArtworkSpec(next) {
 
   setSeed(spec.seed);
   rebuildArtwork();
-}
-
-function keyPressed() {
-  if (key === '1') {
-    setArtworkSpec({ type: 'confluence' });
-  }
-
-  if (key === '2') {
-    setArtworkSpec({ type: 'undulation' });
-  }
-
-  if (key === '3') {
-    setArtworkSpec({ type: 'orbit' });
-  }
-
-  if (key === '4') {
-    setArtworkSpec({ type: 'bloom' });
-  }
-
-  if (key === ' ') {
-    if (!paused) {
-      pauseStartedMs = millis();
-      paused = true;
-    } else {
-      totalPausedMs += millis() - pauseStartedMs;
-      paused = false;
-    }
-  }
-
-  if (key === 's' || key === 'S') {
-    saveCanvas(
-      `data-garden-${spec.type}-${spec.seed}`,
-      'png'
-    );
-  }
-
-  if (key === 'r' || key === 'R') {
-    setArtworkSpec({
-      seed: spec.seed + 1
-    });
-  }
 }
