@@ -7,7 +7,7 @@
 
     let canvasHost: HTMLDivElement;
     let ready = $state(false);
-    let errorMessage = "";
+    let errMessage = "";
     let lastApplied = "";
 
     let sketchScriptPromise: Promise<void> | null = null; //is p5 script loaded
