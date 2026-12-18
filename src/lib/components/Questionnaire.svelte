@@ -586,8 +586,8 @@
                         autoAlpha: 1,
                         y: 0,
                         filter: 'blur(0px)',
-                        duration: 0.52,
-                        stagger: 0.02,
+                        duration: 0.70,
+                        stagger: 0.05,
                         ease: 'power2.out'
                     },
                     0
@@ -604,8 +604,8 @@
                     {
                         autoAlpha: 1,
                         y: 0,
-                        duration: 0.65,
-                        stagger: 0.2,
+                        duration: 0.80,
+                        stagger: 0.5,
                         ease: 'power2.out'
                     },
                     '+=0.08'
@@ -641,8 +641,8 @@
                     {
                         autoAlpha: 1,
                         y: 0,
-                        duration: 0.50,
-                        stagger: 0.12,
+                        duration: 0.80,
+                        stagger: 0.6,
                         ease: 'power2.out'
                     },
                     '-=0.15'
@@ -658,7 +658,7 @@
                 {
                     autoAlpha: 1,
                     y: 0,
-                    duration: 0.6,
+                    duration: 0.8,
                     ease: 'power2.out'
                 },
                 '-=0.1'
@@ -1041,42 +1041,42 @@
 
 <style>
     .questionnaire-screen {
-        min-height: 100svh;
         display: grid;
         place-items: center;
-        padding: 32px 5vw;
         color: var(--tone-white);
         background: transparent;
+        transform: translateY(-5%)
     }
 
     .question-card {
         width: 85%;
         box-sizing: border-box;
-        padding: clamp(24px, 5vw, 54px);
+        padding: clamp(10%, 5vw, 20%);
         background: transparent;
         border: none;
         border-radius: 18px;
     }
 
     .question-content {
-        min-height: 380px;
         display: flex;
         flex-direction: column;
         justify-content: center;
-        padding: 60px 0;
+        padding: 10% 0;
         text-align: center;
     }
 
 
     .question-content h1 {
-        max-width: 1100px;
-        margin: 0 auto 48px;
+        max-width: 90%;
+        margin: 0 auto 5%;
         color: var(--tone-white);
         font-size: clamp(2.5rem, 5vw, 4.5rem);
         font-weight: 400;
         line-height: 1.2;
         letter-spacing: -0.025em;
         white-space: pre-wrap;
+        text-shadow: 0px 0px 20px rgba(255, 255, 255, 0.5);
+        margin-bottom: 5%;
     }
 
 
@@ -1115,7 +1115,7 @@
         cursor: pointer;
         font: inherit;
         text-align: center;
-        transition: color 250ms ease, background 250ms ease, border-color 250ms ease, box-shadow 250ms ease;
+        transition: color 400ms ease, background 400ms ease, border-color 400ms ease, box-shadow 400ms ease;
     }
 
     .button-shine {
@@ -1142,6 +1142,7 @@
         z-index: 1;
         font-size: clamp(1rem, 2vw, 1.65rem);
         line-height: 1.35;
+        text-shadow: 0px 0px 20px rgba(255, 255, 255, 0.5);
     }
 
     .choice-button:hover:not(:disabled) {
@@ -1299,14 +1300,11 @@
         min-height: 44px;
         padding: 8px 22px;
         border-radius: 30px;
+        box-shadow: 0px 0px 20px rgba(255, 255, 255, 0.5);
         cursor: pointer;
         font: inherit;
         font-size: 1.2rem;
-        transition:
-            color 200ms ease,
-            background 200ms ease,
-            opacity 200ms ease;
-
+        transition: color 200ms ease, background 200ms ease, opacity 200ms ease;
     }
 
     .back-button {
@@ -1361,36 +1359,36 @@
 
     @media (max-width: 650px) {
         .questionnaire-screen {
-            padding: 20px 12px;
+            width: 100%;
+            padding: 10% 10%;
         }
 
         .question-card {
-            padding: 24px 16px;
+            padding: 10% 8%;
+            min-width: 400px;
         }
 
         .question-content {
-            min-height: 400px;
-            padding: 35px 0;
+            min-height: 60%;
+            padding: 10% 0;
         }
 
-
         .question-content h1 {
-            margin-bottom: 38px;
+            margin-bottom: 10%;
         }
 
         .choice-row {
-            gap: 6px;
+            gap: 10%;
         }
 
         .choice-button {
-            min-height: 95px;
-            padding: 12px 5px;
-            border-radius: 8px;
+            min-height: 5%;
+            padding: 5% 8%;
+            border-radius: 30%;
         }
 
         .choice-question {
-            font-size: clamp(0.85rem, 3vw, 1.15rem);
-            overflow-wrap: anywhere;
+            font-size: 0.6rem;
         }
 
         .slider-container {
@@ -1398,13 +1396,13 @@
         }
 
         .slider-labels {
-            gap: 16px;
+            gap: 12%;
             font-size: 1rem;
         }
 
         .back-button,
         .continue-button {
-            padding: 8px 15px;
+            padding: 2% 5%;
             font-size: 1.05rem;
         }
 

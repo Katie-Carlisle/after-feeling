@@ -114,7 +114,8 @@
         width: 100%;
         height: 100%;
         overflow: hidden;
-        background: #07080e;
+
+        background: #202333;
         z-index: 0;
         pointer-events: none;
     }

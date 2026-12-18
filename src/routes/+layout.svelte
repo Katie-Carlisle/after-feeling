@@ -13,3 +13,17 @@
 </svelte:head>
 
 {@render children()}
+
+<style>
+    :global(html),
+    :global(body) {
+        width: 100%;
+        height: 100%;
+        margin: 0;
+
+        overflow: hidden;
+        overscroll-behavior: none;
+
+        background: #05060d;
+    }
+</style>
