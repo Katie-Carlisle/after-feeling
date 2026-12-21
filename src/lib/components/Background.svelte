@@ -116,7 +116,7 @@
         overflow: hidden;
 
         background: #202333;
-        z-index: 0;
+        z-index: -1;
         pointer-events: none;
     }
 

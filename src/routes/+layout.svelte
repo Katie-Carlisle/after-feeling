@@ -6,11 +6,11 @@
 	let { children }: LayoutProps = $props();
 </script>
 
-<Background />
-
 <svelte:head>
 	<link rel="icon" href={favicon} />
 </svelte:head>
+
+<Background />
 
 {@render children()}
 
@@ -23,7 +23,5 @@
 
         overflow: hidden;
         overscroll-behavior: none;
-
-        background: #05060d;
     }
 </style>

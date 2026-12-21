@@ -31,6 +31,10 @@ let phaseOffset = 0;
 let baseLayer;
 let geometry = { paths: [], movingPaths: [] };
 
+let artworkScale = 1;
+let artworkCentreX = 0;
+let artworkCentreY = 0;
+
 let animationStartMs = 0;
 
 
@@ -55,13 +59,16 @@ function setup() {
 function draw() {
   const t = animationPhase();
 
-  background(8, 8, 19);
+  clear();
 
   const breathingScale = 1 + 0.0025 * sin(t + phaseOffset);
 
   push();
+
   translate(width / 2, height / 2);
-  scale(breathingScale);
+
+  scale(breathingScale * artworkScale);
+  translate(-artworkCentreX, -artworkCentreY);
 
   // The cached layer contains the atmosphere and background only.
   image(baseLayer, -width / 2, -height / 2, width, height);
@@ -73,7 +80,80 @@ function draw() {
   drawMovingHighlights(t);
 
   pop();
+
+  applyEdgeFade();
 }
+
+
+
+function applyEdgeFade() {
+  const ctx = drawingContext;
+
+  // Distance the fade extends inward from each edge.
+  const fadeWidth = 220;
+
+  // Controls how aggressively the artwork disappears.
+  // These values represent how much opacity is ERASED.
+  const fadeStops = [
+    [0.00, 1.00],
+    [0.20, 0.98],
+    [0.45, 0.82],
+    [0.70, 0.32],
+    [0.90, 0.05],
+    [1.00, 0.00]
+  ];
+
+  function createFadeGradient(x1, y1, x2, y2) {
+    const gradient = ctx.createLinearGradient(
+      x1, y1, x2, y2
+    );
+
+    for (const [position, alpha] of fadeStops) {
+      gradient.addColorStop(
+        position,
+        `rgba(0, 0, 0, ${alpha})`
+      );
+    }
+
+    return gradient;
+  }
+
+  ctx.save();
+
+  // Erase existing artwork according to the gradient opacity.
+  ctx.globalCompositeOperation = 'destination-out';
+
+  // LEFT
+  ctx.fillStyle = createFadeGradient(
+    0, 0,
+    fadeWidth, 0
+  );
+  ctx.fillRect(0, 0, fadeWidth, H);
+
+  // RIGHT
+  ctx.fillStyle = createFadeGradient(
+    W, 0,
+    W - fadeWidth, 0
+  );
+  ctx.fillRect(W - fadeWidth, 0, fadeWidth, H);
+
+  // TOP
+  ctx.fillStyle = createFadeGradient(
+    0, 0,
+    0, fadeWidth
+  );
+  ctx.fillRect(0, 0, W, fadeWidth);
+
+  // BOTTOM
+  ctx.fillStyle = createFadeGradient(
+    0, H,
+    0, H - fadeWidth
+  );
+  ctx.fillRect(0, H - fadeWidth, W, fadeWidth);
+
+  ctx.restore();
+}
+
 
 
 // All animation uses whole-number harmonics of this phase,
@@ -265,14 +345,57 @@ function rebuildArtwork() {
     buildConfluence();
   }
 
+  fitArtworkToCanvas();
+
   const ctx = baseLayer.drawingContext;
+  ctx.clearRect(0, 0, W, H);
+}
 
-  ctx.save();
-  drawBackgroundToBuffer(ctx);
+function fitArtworkToCanvas() {
+  let minX = Infinity;
+  let maxX = -Infinity;
+  let minY = Infinity;
+  let maxY = -Infinity;
 
-  drawGrainToBuffer(ctx);
-  drawVignetteToBuffer(ctx);
-  ctx.restore();
+  // Find the outer boundaries of all generated paths.
+  for (const path of geometry.paths) {
+    for (const point of path.points) {
+      minX = Math.min(minX, point.x);
+      maxX = Math.max(maxX, point.x);
+
+      minY = Math.min(minY, point.y);
+      maxY = Math.max(maxY, point.y);
+    }
+  }
+
+  // Fallback if no geometry was generated.
+  if (!Number.isFinite(minX)) {
+    artworkScale = 1;
+    artworkCentreX = 0;
+    artworkCentreY = 0;
+    return;
+  }
+
+  // Calculate the centre of the artwork's bounding box.
+  artworkCentreX = (minX + maxX) / 2;
+  artworkCentreY = (minY + maxY) / 2;
+
+  // Find the artwork's largest dimension.
+  const artworkWidth = maxX - minX;
+  const artworkHeight = maxY - minY;
+
+  const largestDimension = Math.max(
+    artworkWidth,
+    artworkHeight
+  );
+
+  // Target size: 78% of the available canvas.
+  const targetDimension = Math.min(W, H) * 0.78;
+
+  // Calculate the scale needed to fit the artwork.
+  artworkScale = largestDimension > 0
+    ? targetDimension / largestDimension
+    : 1;
 }
 
 
