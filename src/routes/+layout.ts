@@ -18,13 +18,13 @@ export const load: LayoutLoad = async({ fetch, data, depends }) => { //available
             global: { fetch },
             cookies: {
                 getAll(){
-                    return data.cookies;
+                    return data.cookies; //comes from +layout.server.ts
                 }
             }
         }
     )
 
-    const { data: claimsData, error } = await supabase.auth.getClaims(); //auth user validation
+    const { data: claimsData, error } = await supabase.auth.getClaims(); //user authentication information
     const claims = error ? null : claimsData?.claims;
 
     return{

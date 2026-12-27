@@ -3,7 +3,21 @@
 	import type { LayoutProps } from './$types';
 	import Background from '#lib/components/Background.svelte';
 
-	let { children }: LayoutProps = $props();
+    import { onMount } from 'svelte';
+    import { invalidate } from '$app/navigation';
+
+	let { data, children }: LayoutProps = $props();
+    let { supabase, claims } = $derived(data);
+
+    onMount(() => {
+        const { data: { subscription }} = supabase.auth.onAuthStateChange((event, session) => {
+            if(session?.expires_at !== claims?.exp){
+                invalidate('supabase:auth');
+            }
+        })
+
+        return () => subscription.unsubscribe();
+    })
 </script>
 
 <svelte:head>
