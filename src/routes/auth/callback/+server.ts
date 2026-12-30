@@ -13,5 +13,5 @@ export const GET: RequestHandler = async ({
 
     if(error) redirect(303, '/auth?error=confirmation-failed');
 
-    redirect(303, '/gallery')
+    redirect(303, '/')
 }

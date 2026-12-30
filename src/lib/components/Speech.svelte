@@ -257,7 +257,6 @@
         background: transparent;
     }
 
-
     .speech-content {
         width: 100%;
         display: flex;
@@ -266,7 +265,6 @@
         padding: 10% 0;
         text-align: center;
     }
-
 
     .speech-content h1 {
         max-width: 90%;
@@ -279,19 +277,16 @@
         text-shadow: 0px 0px 20px rgba(255, 255, 255, 0.5);
     }
 
-
     .speech-word {
         display: inline-block;
         white-space: nowrap;
     }
-
 
     .speech-letter {
         display: inline-block;
         visibility: hidden;
         will-change: transform, opacity, filter;
     }
-
 
     @media (max-width: 650px) {
 

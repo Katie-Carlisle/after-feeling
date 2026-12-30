@@ -156,38 +156,6 @@
 
 <style>
 
-    :global(:root) {
-        --tone-white: #F5F5F5;
-        --tone-light: #D0D0D0;
-        --tone-mid: #858585;
-        --tone-dark: #292929;
-        --tone-black: #080808;
-    }
-
-    :global(*) {
-        box-sizing: border-box;
-    }
-
-    :global(html) {
-        margin: 0;
-        min-height: 100%;
-        background: transparent;
-    }
-
-    :global(body) {
-        margin: 0;
-        min-width: 320px;
-        min-height: 100vh;
-        color: var(--tone-white);
-        background: transparent;
-        font-family: 'Average Sans', sans-serif;
-    }
-
-    :global(button),
-    :global(input) {
-        font-family: inherit;
-    }
-
     main {
         width: 100%;
         min-height: 100svh;
