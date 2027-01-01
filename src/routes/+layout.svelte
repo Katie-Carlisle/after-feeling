@@ -82,6 +82,12 @@
 <Background />
 
 {#if claims?.sub}
+    <a
+        href="/gallery"
+        class="gallery-nav-link"
+    >
+        Your gallery
+    </a>
 
     <button
         class="logout-button"
@@ -128,6 +134,41 @@
         overscroll-behavior: none;
     }
 
+    .gallery-nav-link {
+        position: fixed;
+        top: clamp(18px, 3vw, 30px);
+        right: 88px;
+        z-index: 2000;
+
+        min-height: 46px;
+        display: flex;
+        align-items: center;
+        padding: 0 12px;
+
+        color: var(--tone-light);
+        background: transparent;
+        border: none;
+        border-radius: 30px;
+
+        font-size: 0.95rem;
+        text-decoration: none;
+
+        transition: color 300ms ease, background 300ms ease;
+    }
+
+    .gallery-nav-link:hover {
+        color: var(--tone-white);
+        background: color-mix(
+            in srgb,
+            var(--tone-light) 6%,
+            transparent
+        );
+    }
+
+    .gallery-nav-link:focus-visible {
+        outline: 1px solid var(--tone-white);
+        outline-offset: 4px;
+    }
 
     .logout-button {
         position: fixed;

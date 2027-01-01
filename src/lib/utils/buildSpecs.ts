@@ -26,7 +26,7 @@ function createSeed(spec: Omit<ArtworkSpec, 'seed'>): number{
         hash = Math.imul(hash, 16777619);
     }
 
-    return (hash >>> 0) || 1;
+    return (hash & 0x7fffffff) || 1;
 }
 
 export function buildArtworkSpec(answers: UserAnswers): ArtworkSpec{
